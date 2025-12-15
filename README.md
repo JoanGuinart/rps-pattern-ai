@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## Piedra · Papel · Tijera · IA
 
-## Getting Started
+Juego de Rock–Paper–Scissors con IA en Next.js. La IA explica su jugada de forma breve y “humana”. El juego mantiene contadores de movimientos (rock/paper/scissors), victorias de cada jugador, y empates; resalta en verde al jugador que va ganando.
 
-First, run the development server:
+### Características
+- IA con explicación corta en español por jugada.
+- Contadores por jugador: rock, paper, scissors y wins.
+- Contador central de empates (draws).
+- Destacado visual del líder (winner) con fondo verde.
+- Flujo robusto: si el modelo falla o tarda, el juego responde igual con un fallback rápido.
+
+## Requisitos
+- Node.js 18+ (recomendado 20+)
+- npm
+
+## Inicio rápido
+1) Instalar dependencias:
+
+```bash
+npm install
+```
+
+2) Configurar variables de entorno: copia el ejemplo y complétalo:
+
+```bash
+cp .env.example .env.local
+```
+
+Edita `.env.local` y añade tu `HF_TOKEN` y `HUGGINGFACE_MODEL` (ver sección Variables de entorno).
+
+3) Ejecutar en desarrollo:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre http://localhost:3000 en el navegador.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Variables de entorno
+Estas variables se leen en el backend del endpoint `app/api/play/route.ts`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- HF_TOKEN: token de Hugging Face con acceso al Inference Router.
+- HUGGINGFACE_MODEL: identificador del modelo de chat soportado por el router.
+- RPS_TIMEOUT_MS (opcional, por defecto 1800): timeout del request al modelo en milisegundos.
+- RPS_STRICT_RETRY (opcional, por defecto false): si true, hace un segundo intento “estricto” para forzar JSON válido.
+- RPS_FAST_MODE (opcional, por defecto false): si true, evita la red y usa siempre respuesta local instantánea.
 
-## Learn More
+Crea `.env.local` en la raíz (no se commitea) con tus valores. Puedes usar `.env.example` como base.
 
-To learn more about Next.js, take a look at the following resources:
+## Cómo funciona
+- El cliente envía tu jugada y un historial corto a `/api/play`.
+- El servidor llama al Inference Router de Hugging Face con un prompt controlado para obtener `{ aiMove, reason }`.
+- Si la respuesta es inválida o el request vence por timeout, se reintenta (opcional) y si aún falla, se genera una respuesta local válida para no interrumpir el juego.
+- La respuesta incluye `source: "model" | "fallback"` para depuración.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Rendimiento y latencia
+- Ajusta `RPS_TIMEOUT_MS` para equilibrar rapidez y probabilidad de respuesta del modelo.
+- Activa `RPS_STRICT_RETRY=true` si prefieres insistir por una salida válida (puede añadir latencia).
+- Usa `RPS_FAST_MODE=true` para demos ultra rápidas sin depender de red (las explicaciones serán locales).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Solución de problemas
+- “Respuestas repetitivas”: suele indicar que estás en fallback. Verifica `HF_TOKEN` y `HUGGINGFACE_MODEL`, y aumenta `RPS_TIMEOUT_MS` si el modelo es lento.
+- “Error calling API” en el pasado: ahora el cliente cae a un fallback local sin alertas, manteniendo el flujo.
+- Ver consola del servidor para ver cuándo se activa el fallback (`console.warn`).
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Scripts
+- `npm run dev`: servidor de desarrollo
+- `npm run build`: build de producción
+- `npm run start`: servidor de producción
+- `npm run lint`: lint
