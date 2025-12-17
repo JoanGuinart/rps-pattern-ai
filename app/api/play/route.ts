@@ -118,6 +118,7 @@ Decide your move now.
     const FAST_MODE =
       (process.env.RPS_FAST_MODE || "").toLowerCase() === "1" ||
       (process.env.RPS_FAST_MODE || "").toLowerCase() === "true";
+    const MODE = (process.env.MODE || "").toLowerCase();
     const STRICT_RETRY =
       (process.env.RPS_STRICT_RETRY || "").toLowerCase() === "1" ||
       (process.env.RPS_STRICT_RETRY || "").toLowerCase() === "true";
@@ -212,10 +213,10 @@ Decide your move now.
     };
 
     try {
-      // Modo rápido: evita red, siempre inmediato
-      if (FAST_MODE) {
+      // Modo DEMO (sin tokens / sin red) o fast mode
+      if (MODE === "demo" || FAST_MODE) {
         const quick = buildFallback(userMove, history);
-        return NextResponse.json({ ...quick, source: "fast" });
+        return NextResponse.json({ ...quick, source: MODE === "demo" ? "demo" : "fast" });
       }
       // Primer intento (normal)
       const res1 = await callModel(false);

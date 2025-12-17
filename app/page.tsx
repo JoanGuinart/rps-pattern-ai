@@ -21,6 +21,7 @@ export default function Home() {
   const [aiStats, setAiStats] = useState({ rock: 0, paper: 0, scissors: 0, wins: 0 });
   const [draws, setDraws] = useState(0);
   const [leader, setLeader] = useState<"user" | "ai" | "none">("none");
+  const MODE = process.env.NEXT_PUBLIC_MODE || "";
 
   // Determine current leader whenever wins change
   useEffect(() => {
@@ -156,6 +157,12 @@ export default function Home() {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-gray-900 text-white p-4">
+      {MODE.toLowerCase() === "demo" && (
+        <div className="w-full max-w-4xl mb-4 border border-red-500/40 bg-red-900/30 text-red-200 rounded p-3">
+          <p className="text-sm">🔴 MODO DEMO: motor de IA simulado; sin tokens ni costes.</p>
+          <p className="text-xs mt-1">Para usar MODO REAL: clona el repo de mi cuenta de github https://github.com/JoanGuinart/rps-pattern-ai, añade HF_TOKEN (con permiso Inference API) y pon MODE=real en .env.local.</p>
+        </div>
+      )}
       <h1 className="text-3xl font-bold mb-6">Rock Paper Scissors AI</h1>
 
       <div className="flex gap-4 mb-4">
