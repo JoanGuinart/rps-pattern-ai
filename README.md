@@ -72,3 +72,4 @@ Crea `.env.local` en la raíz (no se commitea) con tus valores. Puedes usar `.en
 - `npm run build`: build de producción
 - `npm run start`: servidor de producción
 - `npm run lint`: lint
+
